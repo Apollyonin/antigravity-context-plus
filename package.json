@@ -1,0 +1,146 @@
+{
+  "name": "antigravity-context-plus",
+  "displayName": "Antigravity Context Plus",
+  "description": "为 Antigravity IDE 提供右键更多功能：直接打开文件、在反重力内打开网址、在外部浏览器打开网址、打开文件路径、修改代码块内的代码并一键复制。",
+  "version": "1.0.0",
+  "publisher": "Apollyonin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Apollyonin/antigravity-context-plus.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "antigravity",
+    "context-menu",
+    "right-click",
+    "browser",
+    "code-block",
+    "open-file",
+    "reveal-path"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "npx @vscode/vsce package"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "antigravityContextPlus.openFileDirectly",
+        "title": "直接打开文件",
+        "category": "Antigravity 更多功能",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "antigravityContextPlus.revealFilePath",
+        "title": "打开文件路径",
+        "category": "Antigravity 更多功能",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "antigravityContextPlus.openUrlInAntigravity",
+        "title": "在反重力内打开网址",
+        "category": "Antigravity 更多功能",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "antigravityContextPlus.openUrlInExternalBrowser",
+        "title": "在外部浏览器打开网址",
+        "category": "Antigravity 更多功能",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "antigravityContextPlus.editAndCopyCodeBlock",
+        "title": "修改代码块并复制",
+        "category": "Antigravity 更多功能",
+        "icon": "$(edit)"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "antigravityContextPlus.submenu",
+        "label": "Antigravity 更多功能",
+        "icon": "$(sparkle)"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "antigravityContextPlus.submenu",
+          "group": "navigation@90"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "antigravityContextPlus.openFileDirectly",
+          "group": "navigation@91"
+        },
+        {
+          "command": "antigravityContextPlus.revealFilePath",
+          "group": "navigation@92"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "antigravityContextPlus.revealFilePath",
+          "group": "1_cutcopypaste@99"
+        }
+      ],
+      "antigravityContextPlus.submenu": [
+        {
+          "command": "antigravityContextPlus.openFileDirectly",
+          "group": "1_file@1"
+        },
+        {
+          "command": "antigravityContextPlus.revealFilePath",
+          "group": "1_file@2"
+        },
+        {
+          "command": "antigravityContextPlus.openUrlInAntigravity",
+          "group": "2_web@1"
+        },
+        {
+          "command": "antigravityContextPlus.openUrlInExternalBrowser",
+          "group": "2_web@2"
+        },
+        {
+          "command": "antigravityContextPlus.editAndCopyCodeBlock",
+          "group": "3_code@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Antigravity Context Plus",
+      "properties": {
+        "antigravityContextPlus.internalBrowserMode": {
+          "type": "string",
+          "enum": [
+            "webview",
+            "simpleBrowser"
+          ],
+          "default": "webview",
+          "description": "在 Antigravity 内打开网址的方式：webview（内置增强浏览面板，带地址栏与一键外跳）或 simpleBrowser（IDE 自带 Simple Browser）。"
+        },
+        "antigravityContextPlus.defaultUrlScheme": {
+          "type": "string",
+          "enum": [
+            "https",
+            "http"
+          ],
+          "default": "https",
+          "description": "当选中的网址缺少协议头（如 www.example.com）时自动补全的协议。"
+        }
+      }
+    }
+  }
+}
