@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>修改代码块并复制 · Antigravity Context Plus</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #13151a;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #1a1d24;
+      border-bottom: 1px solid #2b303b;
+    }
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #2563eb;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+    .title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status {
+      font-size: 12px;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+    .status.modified {
+      color: #fbbf24;
+    }
+    .replace-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #171a21;
+      border-bottom: 1px solid #2b303b;
+    }
+    .replace-bar input {
+      flex: 1;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid #303642;
+      background: #0f1116;
+      color: #e6edf3;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .replace-bar input:focus {
+      border-color: #3b82f6;
+    }
+    .editor-wrap {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .gutter {
+      width: 50px;
+      padding: 12px 10px 12px 0;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      background: #161920;
+      color: #6b7280;
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      border-right: 1px solid #252a34;
+      flex-shrink: 0;
+    }
+    textarea#codeInput {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      padding: 12px 14px;
+      border: none;
+      outline: none;
+      resize: none;
+      background: #13151a;
+      color: #e6edf3;
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #1a1d24;
+      border-top: 1px solid #2b303b;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      height: 30px;
+      padding: 0 13px;
+      border-radius: 6px;
+      border: 1px solid #353b48;
+      background: #242934;
+      color: #e6edf3;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background 0.12s ease;
+    }
+    button:hover {
+      background: #2f3645;
+    }
+    button.primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.primary:hover {
+      background: #1d4ed8;
+    }
+    .hint {
+      font-size: 11.5px;
+      color: #8b949e;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="meta">
+      <span id="langBadge" class="badge">CODE</span>
+      <span id="titleText" class="title">修改代码块并复制</span>
+    </div>
+    <span id="statusText" class="status">未修改</span>
+  </div>
+
+  <div class="replace-bar">
+    <input id="findInput" type="text" placeholder="查找内容..." />
+    <input id="replaceInput" type="text" placeholder="替换为..." />
+    <button id="replaceAllBtn">全部替换</button>
+  </div>
+
+  <div class="editor-wrap">
+    <div id="gutter" class="gutter">1</div>
+    <textarea id="codeInput" spellcheck="false"></textarea>
+  </div>
+
+  <div class="footer">
+    <div class="actions">
+      <button id="copyBtn" class="primary">复制更改后的代码</button>
+      <button id="copyMdBtn">复制为 Markdown 代码块</button>
+      <button id="resetBtn">重置</button>
+    </div>
+    <span class="hint">Ctrl+Shift+C 复制 · Tab 缩进 · Esc 关闭</span>
+  </div>
+
+  <script>
+    let originalCode = '';
+    let language = '';
+
+    const langBadge = document.getElementById('langBadge');
+    const titleText = document.getElementById('titleText');
+    const statusText = document.getElementById('statusText');
+    const findInput = document.getElementById('findInput');
+    const replaceInput = document.getElementById('replaceInput');
+    const replaceAllBtn = document.getElementById('replaceAllBtn');
+    const gutter = document.getElementById('gutter');
+    const codeInput = document.getElementById('codeInput');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyMdBtn = document.getElementById('copyMdBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function updateStatus() {
+      const value = codeInput.value;
+      const lineCount = value.split('\n').length;
+      const nums = [];
+      for (let i = 1; i <= lineCount; i++) nums.push(i);
+      gutter.textContent = nums.join('\n');
+
+      const modified = value !== originalCode;
+      statusText.textContent = (modified ? '已修改' : '未修改') + ' · ' + lineCount + ' 行 · ' + value.length + ' 字符';
+      statusText.classList.toggle('modified', modified);
+    }
+
+    function flash(btn, text) {
+      const prev = btn.textContent;
+      btn.textContent = text;
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    }
+
+    async function doCopy(asMarkdown) {
+      let text = codeInput.value;
+      if (asMarkdown) {
+        text = '```' + (language || '') + '\n' + text + '\n```';
+      }
+      if (window.contextPlusBridge && typeof window.contextPlusBridge.copyText === 'function') {
+        await window.contextPlusBridge.copyText(text);
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(text);
+      }
+      flash(asMarkdown ? copyMdBtn : copyBtn, '✓ 已复制');
+    }
+
+    window.__ACP_INIT__ = function (payload) {
+      originalCode = (payload && payload.code) || '';
+      language = (payload && payload.language) || '';
+      langBadge.textContent = language || 'CODE';
+      titleText.textContent = (payload && payload.title) || '修改代码块并复制';
+      codeInput.value = originalCode;
+      updateStatus();
+      codeInput.focus();
+    };
+
+    codeInput.addEventListener('input', updateStatus);
+    codeInput.addEventListener('scroll', () => { gutter.scrollTop = codeInput.scrollTop; });
+
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = codeInput.selectionStart;
+        const end = codeInput.selectionEnd;
+        codeInput.value = codeInput.value.slice(0, start) + '  ' + codeInput.value.slice(end);
+        codeInput.selectionStart = codeInput.selectionEnd = start + 2;
+        updateStatus();
+      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        doCopy(false);
+      } else if (e.key === 'Escape') {
+        if (window.contextPlusBridge && typeof window.contextPlusBridge.closeWindow === 'function') {
+          window.contextPlusBridge.closeWindow();
+        }
+      }
+    });
+
+    replaceAllBtn.addEventListener('click', () => {
+      const f = findInput.value;
+      if (!f) return;
+      const r = replaceInput.value;
+      const next = codeInput.value.split(f).join(r);
+      if (next !== codeInput.value) {
+        codeInput.value = next;
+        updateStatus();
+      }
+    });
+
+    copyBtn.addEventListener('click', () => doCopy(false));
+    copyMdBtn.addEventListener('click', () => doCopy(true));
+    resetBtn.addEventListener('click', () => {
+      codeInput.value = originalCode;
+      updateStatus();
+    });
+  </script>
+</body>
+</html>
