@@ -1,0 +1,9 @@
+{
+  "name": "antigravity-context-plus",
+  "displayName": "Antigravity Context Plus",
+  "version": "1.0.0",
+  "description": "为 Antigravity 增强右键更多功能：1. 直接打开文件 2. 在反重力内打开网址 3. 在外部浏览器打开网址 4. 打开文件路径 5. 修改代码块内的代码并一键复制（同时支持 Antigravity 2.0 桌面端与 Antigravity IDE / VS Code）。",
+  "author": "Apollyonin",
+  "homepage": "https://github.com/Apollyonin/antigravity-context-plus",
+  "repository": "https://github.com/Apollyonin/antigravity-context-plus"
+}
